@@ -23,8 +23,8 @@ public class ScorchWurmFixes : BaseUnityPlugin
     public const string PluginName = "ScorchWurmFixes";
     public const string PluginVersion = "1.0.2";
 
-	static Vector3 detectionBounds = new(0.2f, 2.5f, 0.2f);
-	static Vector3 yOffset = Vector3.up * (detectionBounds.y + 0.3f);
+	static Vector3 detectionBounds = new(0.3f, 2.5f, 0.3f);
+	static Vector3 yOffset = Vector3.up * (detectionBounds.y + 0.5f);
 
 	public void Awake()
     {
@@ -105,7 +105,8 @@ public class ScorchWurmFixes : BaseUnityPlugin
     private void ScorchlingBreach_OnEnter(On.EntityStates.Scorchling.ScorchlingBreach.orig_OnEnter orig, EntityStates.Scorchling.ScorchlingBreach self)
     {
         if (Physics.CheckBox(self.characterBody.footPosition + yOffset, detectionBounds, Quaternion.identity, LayerIndex.world.mask) &&
-		self.characterBody && self.characterBody.master && self.characterBody.master.TryGetComponent(out BaseAI baseAI))
+		self.characterBody && self.characterBody.master && self.characterBody.master.TryGetComponent(out BaseAI baseAI) &&
+		self.characterBody.TryGetComponent(out ScorchlingController scorchlingController))
 		{
 			self.outer.SetNextStateToMain();
 			AISkillDriver followNodes = null;
@@ -121,8 +122,9 @@ public class ScorchWurmFixes : BaseUnityPlugin
 				BaseAI.SkillDriverEvaluation? driverEvaluation = baseAI.EvaluateSingleSkillDriver(in baseAI.skillDriverEvaluation, followNodes, 1);
 				if (driverEvaluation.HasValue)
 				{
+					Log.Info("yay");
 					baseAI.BeginSkillDriver(driverEvaluation.Value);
-					self.scorchlingController.enemyDetection.Enable();
+					scorchlingController.enemyDetection.Enable();
 					return;
 				}
 			}
